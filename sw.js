@@ -1,5 +1,5 @@
-/* CheckTiva PWA SW FINAL DEFINITIVA - Solo FINAL. Borra caches viejos. Nunca cachea Supabase. */
-const CACHE = 'checktiva-final';
+/* CheckTiva PWA SW v23 - Network-first para la pagina, no cachea Supabase ni API */
+const CACHE = 'checktiva-v23';
 const CORE = ['manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -9,10 +9,12 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const url = e.request.url;
-  if (url.includes('supabase.co') || url.includes('/rest/v1/')) {
+  // Nunca cachear Supabase / APIs / mantledb / kvdb - siempre red
+  if (url.includes('supabase.co') || url.includes('/rest/v1/') || url.includes('mantledb.sh') || url.includes('kvdb.io')) {
     e.respondWith(fetch(e.request));
     return;
   }
+  // Navegacion: red primero, si falla, cache
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).then((res) => {
       const copy = res.clone();
@@ -21,6 +23,7 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(e.request)));
     return;
   }
+  // Resto: cache primero, luego red
   e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
     const copy = res.clone();
     caches.open(CACHE).then((c) => c.put(e.request, copy));

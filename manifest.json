@@ -1,8 +1,8 @@
 {
   "name": "CheckTiva.com",
   "short_name": "CheckTiva",
-  "description": "CheckTiva - Boletas y eventos en tiempo real. Version FINAL definitiva, solo llegada a Pendientes y eventos a todos.",
-  "start_url": "./?v=final",
+  "description": "CheckTiva - Boletas y eventos en tiempo real",
+  "start_url": "./?v=23",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
